@@ -1,0 +1,13 @@
+{{define "vstatus"}}{{if eq .Status "approved"}}{{badge "good" .StatusText}}{{else if eq .Status "submitted"}}{{badge "warn" .StatusText}}{{else if eq .Status "draft"}}{{badge "info" .StatusText}}{{else if eq .Status "superseded"}}{{badge "muted" .StatusText}}{{else}}{{badge "bad" .StatusText}}{{end}}{{end}}
+
+{{define "dstatus"}}{{if .Good}}{{badge "good" .StatusText}}{{else if .Open}}{{badge "warn" .StatusText}}{{else if eq .Status "cancelled"}}{{badge "muted" .StatusText}}{{else}}{{badge "bad" .StatusText}}{{end}}{{end}}
+
+{{define "ostatus"}}{{if eq .Status "running"}}{{badge "good" .StatusText}}{{else if eq .Status "open"}}{{badge "info" .StatusText}}{{else}}{{badge "muted" .StatusText}}{{end}}{{end}}
+
+{{define "lstate"}}{{if eq .State "same"}}{{badge "good" "agrees"}}{{else if eq .State "differs"}}{{badge "bad" "differs"}}{{else if eq .State "missing"}}{{badge "bad" "not read back"}}{{else}}{{badge "muted" "not read"}}{{end}}{{end}}
+
+{{define "loadclass"}}{{if .Open.ID}}busy{{else}}{{.State}}{{end}}{{end}}
+
+{{define "history"}}<h2>History</h2><div class="table-wrap"><table><thead><tr><th>When</th><th>Who</th><th>Action</th><th>Detail</th></tr></thead><tbody>{{range .}}<tr><td>{{datetime .CreatedAt}}</td><td>{{.Actor}}</td><td>{{.Action}}</td><td>{{.Detail}}</td></tr>{{else}}<tr><td colspan="4" class="empty">No history.</td></tr>{{end}}</tbody></table></div>{{end}}
+
+{{define "valueinput"}}{{if eq .Kind "switch"}}<select name="v_{{.ParamID}}" aria-label="{{.Tag}} read at the machine"><option value="">–</option><option value="1">on</option><option value="0">off</option></select>{{else}}<input name="v_{{.ParamID}}" type="text"{{if eq .Kind "number"}} inputmode="decimal"{{end}} autocomplete="off" aria-label="{{.Tag}} read at the machine">{{end}}{{end}}

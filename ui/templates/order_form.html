@@ -1,0 +1,9 @@
+{{define "content"}}
+<div class="page-head"><h1>{{.Title}}</h1><a href="{{if .D.ID}}/orders/{{.D.ID}}{{else}}/orders{{end}}">Back</a></div>
+<form method="post" class="card">{{csrf $}}{{formerror .D.F}}
+<div class="form-grid">{{input .D.F "number" "Order number, as on the barcode" "text" "required" "maxlength=40"}}{{choose .D.F "product_id" "Product" .D.Products "required"}}{{choose .D.F "machine_id" "Machine" .D.Machines "required"}}
+{{input .D.F "quantity" "Quantity" "number" "required" "min=1"}}{{input .D.F "due" "Due date" "date" "required"}}{{input .D.F "priority" "Priority, 1 is first" "number" "required" "min=1" "max=9"}}</div>
+{{input .D.F "note" "Note" "text" "maxlength=500"}}
+{{if .D.ID}}<p class="hint">If you change the product or the machine, temporary values of this order are dropped.</p>{{end}}
+<button type="submit">Save</button></form>
+{{end}}

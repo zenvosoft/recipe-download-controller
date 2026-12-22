@@ -1,0 +1,11 @@
+{{define "content"}}
+<div class="page-head"><h1>{{.Title}}</h1><a href="{{if .D.ID}}/machines/{{.D.ID}}{{else}}/machines{{end}}">Back</a></div>
+<form method="post" class="card">{{csrf $}}{{formerror .D.F}}
+<div class="form-grid">{{input .D.F "code" "Code" "text" "required" "maxlength=30"}}{{input .D.F "name" "Name" "text" "maxlength=80"}}
+{{choose .D.F "type_id" "Machine type" .D.Types "required"}}{{choose .D.F "method" "Settings are" .D.Methods "required"}}</div>
+<fieldset><legend>Only for Modbus TCP</legend><div class="form-grid">{{input .D.F "address" "Address and port, e.g. 192.168.10.21:502" "text" "maxlength=100"}}{{input .D.F "unit" "Unit number" "number" "min=0" "max=255"}}
+{{input .D.F "ready" "Ready register (optional)" "number" "min=0" "max=65535"}}</div>{{checkbox .D.F "low_word_first" "32 bit values have the low word first"}}
+<p class="hint">Register numbers are protocol addresses from 0: what many manuals call 40001 is register 0. If a ready register is given, settings are written only while it holds 1. The program in the controller should set it to 1 only when new settings are safe to take.</p></fieldset>
+{{if .D.ID}}{{checkbox .D.F "active" "In use"}}{{end}}
+<button type="submit">Save</button></form>
+{{end}}

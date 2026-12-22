@@ -1,0 +1,8 @@
+{{define "content"}}
+<div class="page-head"><h1>Setting sheet</h1><div class="actions"><a href="/downloads/{{.D.Download.ID}}">Back</a><button type="button" data-print>Print</button></div></div>
+<section class="card"><dl class="facts"><dt>Machine</dt><dd><strong>{{.D.Machine.Label}}</strong></dd><dt>Order</dt><dd><strong>{{.D.Order.Number}}</strong></dd><dt>Product</dt><dd>{{.D.Product.Label}}</dd><dt>Quantity</dt><dd>{{.D.Order.Quantity}}</dd><dt>Recipe</dt><dd>version {{.D.Version.No}}, approved by {{.D.Version.DecidedBy}} on {{date .D.Version.DecidedAt}}</dd><dt>Download</dt><dd>{{.D.Download.ID}} of {{datetime .D.Download.CreatedAt}}</dd></dl></section>
+<div class="table-wrap"><table class="values sheet"><thead><tr><th>Tag</th><th>Parameter</th><th>Set to</th><th>Tolerance</th><th class="write">Control shows</th></tr></thead><tbody>
+{{range .D.Lines}}<tr><td>{{.Tag}}</td><td>{{.Name}}{{if .Critical}} <span class="crit">critical</span>{{end}}{{if .Adjusted}} (this order only){{end}}</td><td class="target">{{.TargetText}} {{.Unit}}</td><td>{{if eq .Kind "number"}}±{{num .Tolerance}}{{else}}exact{{end}}</td><td></td></tr>{{end}}</tbody></table></div>
+<p>Set by ______________________ &nbsp; Checked by ______________________ &nbsp; Time ______________</p>
+<p class="hint">Valid for this order only. After the order, destroy this sheet.</p>
+{{end}}

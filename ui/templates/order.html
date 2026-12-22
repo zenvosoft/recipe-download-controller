@@ -1,0 +1,23 @@
+{{define "content"}}
+{{$o := .D.Order}}
+<div class="page-head"><h1>Order {{$o.Number}} {{template "ostatus" $o}}</h1><div class="actions">{{if and (can $ "supervisor") (not $o.Closed)}}<a class="button ghost" href="/orders/{{$o.ID}}/edit">Edit</a>{{end}}</div></div>
+<div class="grid two"><section class="card"><h2>Order</h2><dl class="facts"><dt>Product</dt><dd>{{.D.Product.Label}}</dd><dt>Machine</dt><dd><a href="/machines/{{.D.Machine.ID}}">{{.D.Machine.Label}}</a></dd><dt>Quantity</dt><dd>{{$o.Done}} of {{$o.Quantity}} made</dd><dt>Due</dt><dd>{{date $o.Due}}</dd><dt>Priority</dt><dd>{{$o.Priority}}</dd>
+{{if $o.StartedBy}}<dt>Last start</dt><dd>{{datetime $o.StartedAt}} by {{$o.StartedBy}}</dd>{{end}}{{if not $o.EndedAt.IsZero}}<dt>Ended</dt><dd>{{datetime $o.EndedAt}}</dd>{{end}}{{if $o.Note}}<dt>Note</dt><dd>{{$o.Note}}</dd>{{end}}
+{{if .D.Version.ID}}<dt>Approved recipe</dt><dd><a href="/versions/{{.D.Version.ID}}">version {{.D.Version.No}}</a></dd>{{end}}</dl></section>
+{{if eq $o.Status "open"}}<section class="card"><h2>Next step</h2>
+{{if not .D.NotReady}}<p>{{badge "good" "Ready"}} The machine has the settings of this order.</p>{{if can $ "operator"}}<form method="post" action="/orders/{{$o.ID}}/start">{{csrf $}}<button class="big" type="submit">Start order</button></form>{{end}}
+{{else}}<p>{{.D.NotReady}}</p>{{if .D.Reason}}<p class="notice">{{.D.Reason}}</p>{{else if can $ "operator"}}<form method="post" action="/machines/{{.D.Machine.ID}}/send">{{csrf $}}<input type="hidden" name="order" value="{{$o.Number}}"><button class="big" type="submit">Send settings</button></form>{{end}}{{end}}</section>{{end}}
+{{if and (eq $o.Status "running") (can $ "operator")}}<form method="post" action="/orders/{{$o.ID}}/stop" class="card"><h2>End or interrupt</h2>{{csrf $}}{{input .D.F "made" "Quantity made since the last start" "number" "required" "min=0"}}
+<div class="field"><label for="s-how">What happens</label><select id="s-how" name="how" required><option value="">Choose…</option><option value="finish">The order is finished</option><option value="interrupt">Interrupted, goes back into the plan</option></select></div>
+{{input .D.F "note" "Reason, needed when short or interrupted" "text" "maxlength=500"}}<button type="submit">Save</button></form>{{end}}</div>
+<h2>Temporary values</h2>
+<div class="table-wrap"><table><thead><tr><th>Parameter</th><th>Recipe</th><th>This order</th><th>Reason</th><th>By</th><th></th></tr></thead><tbody>
+{{range .D.Adjustments}}<tr><td>{{.Param.Tag}} {{.Param.Name}}</td><td>{{.Recipe}} {{.Param.Unit}}</td><td><strong>{{.ValueText}}</strong> {{.Param.Unit}}</td><td>{{.Adjustment.Reason}}</td><td>{{.Adjustment.By}}, {{datetime .Adjustment.CreatedAt}}</td><td>{{if .Adjustment.Removed}}{{badge "muted" "not in force"}}{{else if and (can $ "supervisor") (not $o.Closed)}}<form method="post" action="/adjustments/{{.Adjustment.ID}}/remove">{{csrf $}}<button class="ghost" type="submit">Remove</button></form>{{end}}</td></tr>
+{{else}}<tr><td colspan="6" class="empty">This order uses the recipe as it is.</td></tr>{{end}}</tbody></table></div>
+{{if and (can $ "supervisor") (not $o.Closed)}}<details class="card"><summary>Set a temporary value for this order</summary><form method="post" action="/orders/{{$o.ID}}/adjust">{{csrf $}}<div class="form-grid">{{choose .D.F "param_id" "Parameter" .D.Choices "required"}}{{input .D.F "value" "Value" "text" "required" "maxlength=60"}}{{input .D.F "reason" "Reason" "text" "required" "maxlength=500"}}</div>
+<p class="hint">The limits of the parameter apply. The recipe does not change. If the settings are in the machine already, they must be sent again.</p><button type="submit">Save</button></form></details>{{end}}
+<h2>Downloads</h2><div class="table-wrap"><table><thead><tr><th>Download</th><th>Requested</th><th>By</th><th>State</th><th>Message</th></tr></thead><tbody>
+{{range .D.Downloads}}<tr><td><a href="/downloads/{{.ID}}">{{.ID}}</a></td><td>{{datetime .CreatedAt}}</td><td>{{.RequestedBy}}</td><td>{{template "dstatus" .}}</td><td>{{.Message}}</td></tr>{{else}}<tr><td colspan="5" class="empty">Nothing was sent for this order.</td></tr>{{end}}</tbody></table></div>
+{{if and (can $ "supervisor") (eq $o.Status "open")}}<details class="card"><summary>Cancel this order</summary><form method="post" action="/orders/{{$o.ID}}/cancel" class="inline">{{csrf $}}{{input .D.F "note" "Reason" "text" "required" "maxlength=500"}}<button class="danger" type="submit">Cancel order</button></form></details>{{end}}
+{{template "history" .D.History}}
+{{end}}

@@ -1,0 +1,4 @@
+{{define "content"}}
+<div class="page-head"><h1>{{.Title}}</h1><a href="{{if .D.ID}}/types/{{.D.ID}}{{else}}/types{{end}}">Back</a></div>
+<form method="post" class="card narrow left">{{csrf $}}{{formerror .D.F}}{{input .D.F "code" "Code" "text" "required" "maxlength=30"}}{{input .D.F "name" "Name" "text" "maxlength=80"}}{{if .D.ID}}{{checkbox .D.F "active" "In use"}}{{end}}<button type="submit">Save</button></form>
+{{end}}

@@ -1,0 +1,37 @@
+/* Styles specific to settings and machines. */
+.flow{display:flex;flex-wrap:wrap;gap:.75rem;justify-content:center;list-style:none;padding:0;margin:0 0 4rem}
+.flow li{background:#fff;border:2px solid var(--accent);border-radius:8px;padding:.8rem 1.2rem;font-weight:700}
+.flow li:last-child{background:var(--accent);color:#fff}
+.filters .field{margin:0}
+.state{border-left:10px solid var(--line);background:#fff;border-radius:8px;padding:1rem 1.25rem;margin:0 0 1rem}
+.state h2{font-size:1.4rem;margin:0 0 .3rem}
+.state p{margin:.2rem 0}
+.state.good{border-left-color:#15803d}
+.state.unknown,.state.changed{border-left-color:var(--bad);background:var(--bad-bg)}
+.state.busy{border-left-color:#d97706;background:var(--warn-bg)}
+.scan{display:flex;gap:.6rem;flex-wrap:wrap}
+.scan input{flex:1 1 12rem;font-size:1.4rem!important;padding:.8rem!important;width:auto!important}
+.scan button{font-size:1.2rem}
+.values td{vertical-align:middle}
+.values .target{font-size:1.25rem;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.values tr.bad td{background:var(--bad-bg)}
+.values tr.temp .target{color:var(--warn)}
+.values input,.values select{min-width:7rem;max-width:11rem}
+.crit{color:var(--bad);font-weight:700}
+.machines{display:grid;gap:1rem;grid-template-columns:repeat(auto-fill,minmax(min(270px,100%),1fr));margin-bottom:1rem}
+.machine{display:block;background:#fff;border:1px solid var(--line);border-top:8px solid #94a3b8;border-radius:10px;padding:1rem;text-decoration:none;color:var(--text)}
+.machine strong{font-size:1.2rem}
+.machine p{margin:.35rem 0 0}
+.machine.good{border-top-color:#15803d}
+.machine.unknown,.machine.changed{border-top-color:var(--bad)}
+.machine.busy{border-top-color:#d97706}
+.notice{border-left:8px solid #d97706;background:var(--warn-bg);padding:.8rem 1rem;border-radius:6px;margin:0 0 1rem}
+.notice.bad{border-left-color:var(--bad);background:var(--bad-bg)}
+fieldset{border:1px solid var(--line);border-radius:8px;margin:0 0 1rem;padding:1rem}
+legend,summary{font-weight:600;padding:0 .4rem}
+summary{cursor:pointer}
+h3{font-size:1rem;margin:1rem 0 .4rem}
+.sheet td,.sheet th{border:1px solid #888}
+.sheet .write{min-width:7rem}
+@media print{main{padding:0}}
+@media(max-width:600px){.values .tol{display:none}}

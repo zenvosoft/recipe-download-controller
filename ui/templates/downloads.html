@@ -1,0 +1,9 @@
+{{define "content"}}
+<div class="page-head"><h1>Downloads</h1><div class="actions"><a class="button ghost" href="{{.D.Export}}">Export CSV</a></div></div>
+<form method="get" class="filters">{{input .D.F "from" "From" "date"}}{{input .D.F "to" "To (included)" "date"}}{{choose .D.F "machine" "Machine" .D.Machines}}{{choose .D.F "status" "State" .D.States}}{{input .D.F "q" "Order or product" "search"}}<button type="submit">Show</button></form>
+{{formerror .D.F}}
+<div class="table-wrap"><table><thead><tr><th class="num">No.</th><th>Requested</th><th>Machine</th><th>Order</th><th>Product</th><th class="num">Recipe version</th><th>State</th><th>Message</th><th>By</th></tr></thead><tbody>
+{{range .D.Rows}}<tr><td class="num"><a href="/downloads/{{.Download.ID}}">{{.Download.ID}}</a></td><td>{{datetime .Download.CreatedAt}}</td><td>{{.Machine.Code}}</td><td><a href="/orders/{{.Order.ID}}">{{.Order.Number}}</a></td><td>{{.Product.Code}}</td><td class="num">{{.Version.No}}</td><td>{{template "dstatus" .Download}}</td><td>{{.Download.Message}}</td><td>{{.Download.RequestedBy}}</td></tr>
+{{else}}<tr><td colspan="9" class="empty">No downloads in this period.</td></tr>{{end}}</tbody></table></div>
+{{pager .D.Pager}}
+{{end}}

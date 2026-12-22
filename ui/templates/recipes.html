@@ -1,0 +1,8 @@
+{{define "content"}}
+<div class="page-head"><h1>Recipes</h1><div class="actions">{{if can $ "supervisor"}}<a class="button" href="/recipes/new">Add recipe</a>{{end}}</div></div>
+<form method="get" class="filters">{{input .D.F "q" "Product" "search"}}{{choose .D.F "machine" "Machine" .D.Machines}}{{choose .D.F "state" "Show" .D.States}}<button type="submit">Show</button></form>
+<div class="table-wrap"><table><thead><tr><th>Product</th><th>Machine</th><th>Approved version</th><th>Approved</th><th>Open version</th></tr></thead><tbody>
+{{range .D.Rows}}<tr><td><a href="/recipes/{{.Recipe.ID}}">{{.Product.Label}}</a></td><td>{{.Machine.Label}}</td><td>{{if .Current.ID}}<a href="/versions/{{.Current.ID}}">{{.Current.No}}</a>{{else}}{{badge "bad" "none"}}{{end}}</td><td>{{if .Current.ID}}{{date .Current.DecidedAt}} by {{.Current.DecidedBy}}{{end}}</td><td>{{if .Open.ID}}<a href="/versions/{{.Open.ID}}">{{.Open.No}}</a> {{template "vstatus" .Open}}{{end}}</td></tr>
+{{else}}<tr><td colspan="5" class="empty">No recipes found.</td></tr>{{end}}</tbody></table></div>
+{{pager .D.Pager}}
+{{end}}

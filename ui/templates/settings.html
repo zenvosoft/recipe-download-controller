@@ -1,0 +1,5 @@
+{{define "content"}}
+<div class="page-head"><h1>Time limits</h1></div>
+<form method="post" class="card narrow left">{{csrf $}}{{formerror .D}}{{input .D "pickup" "Minutes until a gateway must fetch the settings" "number" "required" "min=1" "max=1440"}}{{input .D "result" "Minutes until it must report the values read back" "number" "required" "min=1" "max=1440"}}
+<p class="hint">After the first limit the machine is unchanged. After the second its settings count as uncertain. Downloads typed by hand have no limit. Modbus TCP has fixed limits of 3 seconds to connect and 25 seconds to write, and the same to read.</p><button type="submit">Save</button></form>
+{{end}}

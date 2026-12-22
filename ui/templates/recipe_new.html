@@ -1,0 +1,5 @@
+{{define "content"}}
+<div class="page-head"><h1>{{.Title}}</h1><a href="/recipes">Back</a></div>
+<form method="post" class="card narrow left">{{csrf $}}{{formerror .D.F}}{{choose .D.F "product_id" "Product" .D.Products "required"}}{{choose .D.F "machine_id" "Machine" .D.Machines "required"}}
+<p class="hint">Each machine has its own recipe for a product, because two machines of the same type seldom need exactly the same values. You can copy the values of another machine in the next step.</p><button type="submit">Add</button></form>
+{{end}}

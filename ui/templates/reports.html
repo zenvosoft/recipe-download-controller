@@ -1,0 +1,19 @@
+{{define "content"}}
+{{$r := .D.R}}
+<div class="page-head"><h1>Reports</h1><button type="button" class="ghost" data-print>Print</button></div>
+<form method="get" class="filters">{{input .D.F "from" "From" "date"}}{{input .D.F "to" "To (included)" "date"}}<button type="submit">Show</button></form>
+{{formerror .D.F}}
+<div class="stats">
+<div class="stat"><strong>{{$r.Requested}}</strong><span>Downloads requested</span></div>
+<div class="stat"><strong>{{if $r.Ended}}{{pct .D.Rate}}{{else}}–{{end}}</strong><span>Right the first time</span></div>
+<div class="stat"><strong>{{$r.Mismatches}}</strong><span>First answer had differences</span></div>
+<div class="stat"><strong>{{$r.Failures}}</strong><span>Failed or not answered</span></div>
+<div class="stat"><strong>{{if $r.Median}}{{dur $r.Median}}{{else}}–{{end}}</strong><span>Median time from request to good end</span></div>
+<div class="stat"><strong>{{$r.Refusals}}</strong><span>Requests refused by the rules</span></div>
+<div class="stat"><strong>{{$r.Different}} of {{$r.Checks}}</strong><span>Later checks that found a change</span></div></div>
+<p class="hint">Right the first time = downloads whose first result was verified ÷ downloads with a first result. A first result is verified, different, failed or not answered in time. Cancelled downloads without a result do not count. Each number belongs to the day of the request or check.</p>
+<h2>Machines</h2><div class="table-wrap"><table><thead><tr><th>Machine</th><th class="num">Requested</th><th class="num">Right first time</th><th class="num">Differences</th><th class="num">Failed</th><th class="num">Median time</th><th class="num">Checks with a change</th></tr></thead><tbody>
+{{range $r.Machines}}<tr><td><a href="/machines/{{.Machine.ID}}">{{.Machine.Label}}</a></td><td class="num">{{.Requested}}</td><td class="num">{{if .Ended}}{{pct .FirstRate}}{{else}}–{{end}}</td><td class="num">{{.Mismatches}}</td><td class="num">{{.Failures}}</td><td class="num">{{if .Median}}{{dur .Median}}{{else}}–{{end}}</td><td class="num">{{.Different}} of {{.Checks}}</td></tr>{{else}}<tr><td colspan="7" class="empty">Nothing happened in this period.</td></tr>{{end}}</tbody></table></div>
+<div class="grid two"><section class="card"><h2>Why requests were refused</h2>{{bars .D.Refused}}</section><section class="card"><h2>Values that differed most often</h2>{{bars .D.Params}}</section>
+<section class="card"><h2>Temporary values by product</h2>{{bars .D.Adjusted}}<p class="hint">A value that is changed for many orders probably belongs into a new recipe version.</p></section></div>
+{{end}}

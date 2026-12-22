@@ -1,0 +1,21 @@
+{{define "content"}}
+<div class="page-head"><h1>Overview</h1></div>
+<div id="live" data-refresh="10">
+<div class="stats">
+<div class="stat{{if .D.Attention}} bad{{else}} good{{end}}"><strong>{{.D.Attention}}</strong><span>Machines with uncertain or changed settings</span></div>
+<div class="stat{{if .D.Transfers}} warn{{end}}"><strong>{{.D.Transfers}}</strong><span>Downloads going on</span></div>
+<div class="stat{{if .D.Blocked}} warn{{end}}"><strong>{{len .D.Blocked}}</strong><span>Open orders without usable settings</span></div>
+<div class="stat{{if .D.Decisions}} warn{{end}}"><strong>{{len .D.Decisions}}</strong><span>Recipes waiting for approval</span></div>
+<div class="stat"><strong>{{.D.TodayGood}} of {{.D.Today}}</strong><span>Downloads of today with a good end</span></div>
+</div>
+<div class="machines">{{range .D.Machines}}<a class="machine {{template "loadclass" .Load}}" href="/machines/{{.Machine.ID}}"><strong>{{.Machine.Code}}</strong> {{.Machine.Name}}
+<p>{{if .Load.Open.ID}}{{.Load.Open.StatusText}}{{else}}{{.Load.Text}}{{end}}</p>
+<p class="hint">{{if .Load.Download.ID}}Order {{.Load.Order.Number}}, recipe version {{.Load.Version.No}}{{else}}{{.Type.Label}}{{end}}</p>
+<p>{{if .Running.ID}}{{badge "good" "Running"}} {{.Running.Number}}{{else}}{{badge "muted" "No order running"}}{{end}} <span class="hint">{{.Waiting}} waiting</span></p></a>
+{{else}}<p class="card">There are no machines yet. Add a <a href="/types">machine type</a> with its parameters, then <a href="/machines">machines</a>, <a href="/products">products</a> and <a href="/recipes">recipes</a>.</p>{{end}}</div>
+{{if .D.Blocked}}<h2>Orders that cannot get settings</h2>
+<div class="table-wrap"><table><thead><tr><th>Order</th><th>Product</th><th>Machine</th><th>Due</th><th>Reason</th></tr></thead><tbody>{{range .D.Blocked}}<tr><td><a href="/orders/{{.Order.ID}}">{{.Order.Number}}</a></td><td>{{.Product.Label}}</td><td>{{.Machine.Code}}</td><td>{{date .Order.Due}}</td><td>{{.Reason}}</td></tr>{{end}}</tbody></table></div>{{end}}
+{{if .D.Decisions}}<h2>Waiting for approval</h2>
+<div class="table-wrap"><table><thead><tr><th>Recipe</th><th>Machine</th><th class="num">Version</th><th>Submitted by</th><th>Since</th></tr></thead><tbody>{{range .D.Decisions}}<tr><td><a href="/versions/{{.Open.ID}}">{{.Product.Label}}</a></td><td>{{.Machine.Code}}</td><td class="num">{{.Open.No}}</td><td>{{.Open.SubmittedBy}}</td><td>{{ago .Open.SubmittedAt}}</td></tr>{{end}}</tbody></table></div>{{end}}
+</div>
+{{end}}

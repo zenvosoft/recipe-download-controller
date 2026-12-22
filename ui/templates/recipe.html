@@ -1,0 +1,9 @@
+{{define "content"}}
+<div class="page-head"><h1>{{.D.Product.Label}} on {{.D.Machine.Code}}</h1><a href="/recipes">All recipes</a></div>
+{{if not .D.Current.ID}}<p class="notice">No version is approved, so orders for this product cannot get settings on {{.D.Machine.Code}}.</p>{{end}}
+<div class="table-wrap"><table><thead><tr><th class="num">Version</th><th>State</th><th>What changed</th><th>Made by</th><th>Decided by</th></tr></thead><tbody>
+{{range .D.Versions}}<tr><td class="num"><a href="/versions/{{.ID}}">{{.No}}</a></td><td>{{template "vstatus" .}}</td><td>{{.Note}}{{if .EndNote}} <span class="hint">Withdrawn by {{.EndNote}}</span>{{end}}</td><td>{{.CreatedBy}}, {{datetime .CreatedAt}}</td><td>{{if .DecidedBy}}{{.DecidedBy}}, {{datetime .DecidedAt}}{{end}}</td></tr>
+{{else}}<tr><td colspan="5" class="empty">No versions yet.</td></tr>{{end}}</tbody></table></div>
+{{if and (can $ "supervisor") (not .D.Open.ID)}}<form method="post" action="/recipes/{{.D.Recipe.ID}}/version" class="card narrow left"><h2>Start a new version</h2>{{csrf $}}<div class="field"><label for="n-s">Copy the values from</label><select id="n-s" name="source"><option value="">nothing, start empty</option>{{range .D.Sources}}<option value="{{.ID}}"{{if eq .ID $.D.Current.ID}} selected{{end}}>{{.Label}}</option>{{end}}</select></div><button type="submit">Start draft</button></form>{{end}}
+{{template "history" .D.History}}
+{{end}}

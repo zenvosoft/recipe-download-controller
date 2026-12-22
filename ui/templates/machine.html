@@ -1,0 +1,22 @@
+{{define "content"}}
+{{$m := .D.Machine}}{{$l := .D.Load}}{{$d := $l.Download}}
+<div class="page-head"><h1>{{$m.Label}}{{if not $m.Active}} {{badge "muted" "Not in use"}}{{end}}</h1><div class="actions">
+{{if and (can $ "operator") (or (eq $l.State "good") (eq $l.State "changed")) (not $l.Open.ID)}}{{if eq $m.Method "modbus"}}<form method="post" action="/machines/{{$m.ID}}/check">{{csrf $}}<input type="hidden" name="source" value="modbus"><button class="ghost" type="submit">Read back now</button></form>{{end}}<a class="button ghost" href="/machines/{{$m.ID}}/check">Check by hand</a>{{end}}
+{{if can $ "supervisor"}}<a class="button ghost" href="/machines/{{$m.ID}}/edit">Edit</a>{{end}}</div></div>
+<p class="hint">{{.D.Type.Label}}. {{$m.MethodText}}{{if $m.Address}} at {{$m.Address}}{{end}}.</p>
+<div id="load" data-refresh="5"><section class="state {{template "loadclass" $l}}">
+{{if $l.Open.ID}}<h2>{{$l.Open.StatusText}}</h2><p><a href="/downloads/{{$l.Open.ID}}">Open download {{$l.Open.ID}}</a>, requested {{ago $l.Open.CreatedAt}} by {{$l.Open.RequestedBy}}</p>
+{{else}}<h2>{{$l.Text}}</h2>{{if $d.ID}}<p>Order {{$l.Order.Number}}, recipe version {{$l.Version.No}}, <a href="/downloads/{{$d.ID}}">download {{$d.ID}}</a> of {{datetime $d.CreatedAt}}</p>{{end}}
+{{if eq $l.State "changed"}}{{range $l.Lines}}{{if .Bad}}<p><strong>{{.Tag}}</strong> {{.Name}}: {{.ActualText}} {{.Unit}} instead of {{.TargetText}} {{.Unit}}, seen {{datetime .ReadAt}}</p>{{end}}{{end}}{{end}}
+{{if eq $l.State "unknown"}}<p>{{$d.StatusText}}{{if $d.Message}}: {{$d.Message}}{{end}}. Do not produce until a download has ended well.</p>{{end}}{{end}}</section></div>
+{{if .D.Running.Order.ID}}{{$o := .D.Running.Order}}<section class="card"><h2>Running: <a href="/orders/{{$o.ID}}">{{$o.Number}}</a> {{.D.Running.Product.Label}}</h2><p>{{$o.Done}} of {{$o.Quantity}} made before this start. Started {{datetime $o.StartedAt}} by {{$o.StartedBy}}.</p>{{if .D.Outdated}}<p class="notice bad">{{.D.Outdated}}</p>{{end}}</section>{{end}}
+{{if and (can $ "operator") $m.Active (not $l.Open.ID)}}<form method="post" action="/machines/{{$m.ID}}/send" class="card"><h2>Send the settings for an order</h2>{{csrf $}}<div class="scan"><input name="order" placeholder="Scan the order number" aria-label="Order number" autocomplete="off" autofocus required maxlength="40"><button type="submit">Send settings</button></div></form>{{end}}
+<h2>Next orders</h2>
+<div class="table-wrap"><table><thead><tr><th>Order</th><th>Product</th><th class="num">Quantity</th><th>Due</th><th class="num">Priority</th><th>Settings</th></tr></thead><tbody>
+{{range .D.Next}}<tr><td><a href="/orders/{{.Order.ID}}">{{.Order.Number}}</a></td><td>{{.Product.Label}}</td><td class="num">{{.Order.Quantity}}</td><td>{{date .Order.Due}}</td><td class="num">{{.Order.Priority}}</td><td>{{if .Loaded}}{{badge "good" "In the machine"}}{{else if .Reason}}{{badge "bad" "No"}} {{.Reason}}{{else}}{{badge "info" "Can be sent"}} version {{.Version.No}}{{end}}{{if .Adjusts}} {{badge "warn" "temporary values"}}{{end}}</td></tr>
+{{else}}<tr><td colspan="6" class="empty">No orders are waiting.</td></tr>{{end}}</tbody></table></div>
+<div class="grid two">
+<section class="card"><h2>Latest checks</h2>{{if .D.Checks}}<table><tbody>{{range .D.Checks}}<tr><td>{{datetime .CreatedAt}}</td><td>{{if .Different}}{{badge "bad" "differs"}} {{.Detail}}{{else}}{{badge "good" "agrees"}} {{.Compared}} values{{end}}</td><td>{{.By}}</td></tr>{{end}}</tbody></table>{{else}}<p class="hint">Nobody has checked this machine after a download.</p>{{end}}</section>
+<section class="card"><h2>Latest refusals</h2>{{if .D.Refusals}}<table><tbody>{{range .D.Refusals}}<tr><td>{{datetime .CreatedAt}}</td><td>{{.Reason}}</td><td>{{.By}}</td></tr>{{end}}</tbody></table>{{else}}<p class="hint">No request was refused.</p>{{end}}</section></div>
+{{template "history" .D.History}}
+{{end}}

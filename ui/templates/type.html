@@ -1,0 +1,8 @@
+{{define "content"}}
+<div class="page-head"><h1>{{.D.Type.Label}}{{if not .D.Type.Active}} {{badge "muted" "Not in use"}}{{end}}</h1><div class="actions">{{if can $ "supervisor"}}<a class="button ghost" href="/types/{{.D.Type.ID}}/edit">Edit</a><a class="button" href="/types/{{.D.Type.ID}}/param">Add parameter</a>{{end}}</div></div>
+<div class="table-wrap"><table><thead><tr><th class="num">Position</th><th>Tag</th><th>Name</th><th>Group</th><th>Limits</th><th>Tolerance</th><th>Register</th><th></th></tr></thead><tbody>
+{{range .D.Params}}<tr><td class="num">{{.Position}}</td><td>{{if can $ "supervisor"}}<a href="/params/{{.ID}}/edit">{{.Tag}}</a>{{else}}{{.Tag}}{{end}}</td><td>{{.Name}}</td><td>{{.Group}}</td><td>{{.Limits}} {{.Unit}}</td><td>{{if eq .Kind "number"}}±{{num .Tolerance}}{{else}}exact{{end}}</td><td>{{if .HasRegister}}{{.Register}} {{.Encoding}}{{if ne .Factor 1.0}} × {{num .Factor}}{{end}}{{end}}</td><td>{{if .Critical}}{{badge "bad" "critical"}}{{end}}{{if not .Active}} {{badge "muted" "not in use"}}{{end}}</td></tr>{{else}}<tr><td colspan="8" class="empty">No parameters yet.</td></tr>{{end}}</tbody></table></div>
+<p class="hint">If you add a parameter or tighten a limit, approved recipes that do not fit are not sent any more until a new version is approved.</p>
+{{if .D.Machines}}<h2>Machines</h2><p>{{range $i, $m := .D.Machines}}{{if $i}}, {{end}}<a href="/machines/{{$m.ID}}">{{$m.Code}}</a>{{end}}</p>{{end}}
+{{template "history" .D.History}}
+{{end}}

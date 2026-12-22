@@ -1,0 +1,6 @@
+{{define "content"}}
+<div class="page-head"><h1>Machine types</h1><div class="actions">{{if can $ "supervisor"}}<a class="button" href="/types/new">Add machine type</a>{{end}}</div></div>
+<p>A machine type owns the list of parameters. Every recipe for a machine of the type needs a value for each of them.</p>
+<div class="table-wrap"><table><thead><tr><th>Type</th><th class="num">Parameters</th><th class="num">Machines</th><th></th></tr></thead><tbody>
+{{range .D}}<tr><td><a href="/types/{{.Type.ID}}">{{.Type.Label}}</a></td><td class="num">{{.Params}}</td><td class="num">{{.Machines}}</td><td>{{if not .Type.Active}}{{badge "muted" "Not in use"}}{{end}}</td></tr>{{else}}<tr><td colspan="4" class="empty">No machine types yet. This is the first thing to add.</td></tr>{{end}}</tbody></table></div>
+{{end}}

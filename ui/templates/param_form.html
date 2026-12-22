@@ -1,0 +1,9 @@
+{{define "content"}}
+<div class="page-head"><h1>{{.Title}}</h1><a href="/types/{{.D.Type.ID}}">Back</a></div>
+<form method="post" class="card">{{csrf $}}{{formerror .D.F}}
+<div class="form-grid">{{input .D.F "tag" "Tag, e.g. ZONE1_TEMP" "text" "required" "maxlength=40"}}{{input .D.F "name" "Name" "text" "required" "maxlength=80"}}{{input .D.F "group" "Group" "text" "maxlength=40"}}{{choose .D.F "kind" "Kind of value" .D.Kinds "required"}}{{input .D.F "position" "Position in the list" "number" "min=0"}}</div>
+<fieldset><legend>For numbers</legend><div class="form-grid">{{input .D.F "unit" "Unit" "text" "maxlength=15"}}{{input .D.F "min" "Lowest permitted value" "number" "step=any"}}{{input .D.F "max" "Highest permitted value" "number" "step=any"}}{{input .D.F "decimals" "Decimals" "number" "min=0" "max=6"}}{{input .D.F "tolerance" "Tolerance when read back" "number" "min=0" "step=any"}}</div></fieldset>
+<fieldset><legend>Only for Modbus TCP</legend><div class="form-grid">{{input .D.F "register" "Holding register, from 0" "number" "min=0" "max=65535"}}{{choose .D.F "encoding" "Stored as" .D.Encodings}}{{input .D.F "factor" "Factor" "number" "step=any"}}</div><p class="hint">Register = value × factor. Example: 180.5 °C with factor 10 is written as 1805. A switch uses one register with 0 or 1.</p></fieldset>
+{{checkbox .D.F "critical" "Critical: must be read back, and a difference can never be accepted"}}{{if .D.ID}}{{checkbox .D.F "active" "In use"}}{{end}}
+<button type="submit">Save</button></form>
+{{end}}
